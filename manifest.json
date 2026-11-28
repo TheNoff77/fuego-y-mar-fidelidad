@@ -1,0 +1,17 @@
+{
+  "name": "JG Fuego & Mar Tunja · Tarjeta de Fidelidad",
+  "short_name": "Fuego & Mar",
+  "description": "Tarjeta de fidelidad interactiva de JG Fuego & Mar Parrilla & Mariscos en Tunja. Acumula 4 compras y disfruta tu bonificación.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#071422",
+  "theme_color": "#0E253D",
+  "lang": "es-CO",
+  "icons": [
+    {
+      "src": "./assets/logo-fuego-y-mar.jpg",
+      "sizes": "150x150",
+      "type": "image/jpeg"
+    }
+  ]
+}

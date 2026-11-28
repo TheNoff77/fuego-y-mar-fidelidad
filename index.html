@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0C1F33" />
+  <meta name="description" content="Tarjeta de Fidelidad de JG Fuego & Mar · Parrilla & Mariscos en Tunja. Colecciona 4 pegatinas y recibe tu cortesía." />
+  <title>JG Fuego &amp; Mar · Tarjeta de Fidelidad Tunja</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/jpeg" href="./assets/logo-fuego-y-mar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Lienzo marino sutil que reacciona al toque -->
+  <canvas id="oceanCanvas" aria-hidden="true"></canvas>
+
+  <!-- Notificaciones -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <main class="app-shell">
+    <!-- Barra superior sobria -->
+    <header class="top-bar">
+      <div class="brand-pill">
+        <span class="dot-live"></span>
+        <span>Club Fuego &amp; Mar · Tunja</span>
+      </div>
+      <div class="top-actions">
+        <button id="cardIdChip" class="id-chip" type="button" title="Mostrar identificador al cajero">
+          <span id="cardIdText">FM-XXXX</span>
+        </button>
+        <button id="soundToggleBtn" class="icon-btn" type="button" aria-label="Activar o silenciar sonido" title="Sonido táctil">
+          <svg id="soundIconOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Escenario 3D de la tarjeta -->
+    <section class="card-stage" aria-label="Tarjeta de Fidelidad Interactiva">
+      <div id="cardTiltLayer" class="card-tilt-layer">
+        <div id="card3dWrap" class="card-3d-wrap">
+          <!-- CARA FRONTAL -->
+          <article id="loyaltyCardFront" class="loyalty-card">
+            <div id="cardGlare" class="card-glare" aria-hidden="true"></div>
+
+            <!-- Marca de agua náutica -->
+            <svg class="card-watermark" viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" stroke-width="1" stroke-dasharray="2.5 3" />
+              <circle cx="50" cy="50" r="30" stroke-width="0.9" />
+              <polygon points="50,6 56,44 94,50 56,56 50,94 44,56 6,50 44,44" fill="currentColor" opacity="0.32" />
+              <circle cx="50" cy="50" r="4" fill="currentColor" />
+            </svg>
+
+            <!-- Cabecera azul marino con ola fina continua -->
+            <div class="card-header">
+              <span id="vipBadge" class="vip-badge">Nivel Navegante</span>
+
+              <div id="logoMedallion" class="logo-medallion" title="JG Fuego &amp; Mar Tunja">
+                <img src="./assets/logo-fuego-y-mar.jpg" alt="Logotipo JG Fuego y Mar Tunja" />
+              </div>
+
+              <div class="brand-meta">
+                <div class="brand-kicker">Tarjeta de Fidelidad</div>
+                <h1 class="brand-title">
+                  <span class="accent-fuego">FUEGO</span>
+                  <span class="accent-amp">&amp;</span>
+                  <span class="accent-mar">MAR</span>
+                </h1>
+                <p class="brand-sub">Parrilla &amp; Mariscos · Tunja</p>
+              </div>
+
+              <div class="card-header-waves" aria-hidden="true">
+                <svg class="wave-svg wave-back" viewBox="0 0 1200 28" preserveAspectRatio="none">
+                  <path fill="rgba(220, 186, 109, 0.24)" d="M0,12 C150,24 150,0 300,12 C450,24 450,0 600,12 C750,24 750,0 900,12 C1050,24 1050,0 1200,12 L1200,28 L0,28 Z"></path>
+                </svg>
+                <svg class="wave-svg wave-front" viewBox="0 0 1200 28" preserveAspectRatio="none">
+                  <path fill="#FCF9F2" d="M0,16 C150,6 150,24 300,16 C450,8 450,24 600,16 C750,6 750,24 900,16 C1050,8 1050,24 1200,16 L1200,28 L0,28 Z"></path>
+                </svg>
+              </div>
+            </div>
+
+          <!-- Cuerpo: Álbum de 4 pegatinas coleccionables -->
+          <div class="card-body">
+            <div class="progress-row">
+              <span id="progressLabel" class="progress-label">Cuatro visitas para tu cortesía</span>
+              <span id="progressCounter" class="progress-counter">0 de 4</span>
+            </div>
+
+            <div class="tide-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="tideProgressBar">
+              <div id="tideBarFill" class="tide-bar-fill"></div>
+            </div>
+
+            <!-- 4 espacios de pegatina interactiva -->
+            <div id="stampsGrid" class="stamps-grid"></div>
+
+            <!-- Banner de bonificación (4ª compra) -->
+            <div id="rewardBanner" class="reward-banner">
+              <div class="reward-icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l2.4 4.86L20 7.64l-4 3.9.94 5.5L12 14.44 7.06 17.04 8 11.54l-4-3.9 5.6-.78L12 2z"></path>
+                </svg>
+              </div>
+              <div class="reward-text">
+                <h3 id="rewardBannerTitle">Bonificación en la cuarta visita</h3>
+                <p id="rewardBannerDesc">Entrada de mariscos, cóctel de la casa o 20% de descuento en tu cuarta visita.</p>
+                <div id="rewardVoucherBadge" class="reward-voucher-code hidden">
+                  <span>CUPÓN</span>
+                  <span id="rewardVoucherText">PREMIO-XXXX</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-footer-row">
+              <span class="location-inline">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span id="cooldownStatusText">C.C. Boulevard, Local 131-132</span>
+              </span>
+              <button id="flipToBackBtn" class="flip-btn" type="button">
+                <span>Detalles</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARA POSTERIOR (3D FLIP) -->
+        <article class="loyalty-card loyalty-card-back" aria-label="Reverso de la Tarjeta">
+          <div>
+            <div class="back-header">
+              <h2>JG Fuego &amp; Mar · Tunja</h2>
+              <button id="flipToFrontBtn" class="flip-btn" type="button" style="background: rgba(216,180,100,0.16); border-color: rgba(216,180,100,0.4); color: #DCBA6D;">
+                <span>Volver</span>
+              </button>
+            </div>
+
+            <div class="back-section">
+              <h4>Condiciones del programa</h4>
+              <ul class="rules-list">
+                <li>Al cancelar tu cuenta, solicita en caja el <strong>código QR dinámico</strong> (vigente por 90 segundos).</li>
+                <li>Cada visita validada adhiere una pegatina coleccionable hasta completar las <strong>4 visitas</strong>.</li>
+                <li id="minPurchaseRule">Válido por consumos desde $40.000 COP en mesa o para llevar.</li>
+                <li>Guarda esta tarjeta en la pantalla de inicio de tu teléfono para conservar tu historial.</li>
+              </ul>
+            </div>
+
+            <div class="back-section">
+              <h4>Historial de visitas (<span id="lifetimeVisitsCount">0</span>)</h4>
+              <div id="historyList" class="history-list">
+                <div class="history-item"><span>Sin visitas registradas aún</span><span>—</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="back-links">
+              <a class="back-link-btn" href="https://www.instagram.com/fuegoymartunja/" target="_blank" rel="noopener">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                <span>@fuegoymartunja</span>
+              </a>
+              <a class="back-link-btn" href="https://wa.me/573125749679?text=Hola%20Fuego%20y%20Mar%20Tunja%2C%20tengo%20una%20consulta%20sobre%20mi%20Tarjeta%20de%20Fidelidad" target="_blank" rel="noopener">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <span>Reservas WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+      </div>
+    </section>
+
+    <!-- Acciones principales -->
+    <section class="actions-stack" aria-label="Acciones de la tarjeta">
+      <!-- Estado normal: recibir pegatina -->
+      <div id="stampActionsGroup" class="actions-stack">
+        <button id="openScannerBtn" class="btn btn-primary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+            <rect x="7" y="7" width="10" height="10" rx="1"></rect>
+          </svg>
+          <span>Escanear QR de Caja</span>
+        </button>
+
+        <div class="btn-row-2">
+          <button id="openCodeBtn" class="btn btn-ocean" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <line x1="7" y1="10" x2="7.01" y2="10"></line>
+              <line x1="12" y1="10" x2="12.01" y2="10"></line>
+              <line x1="17" y1="10" x2="17.01" y2="10"></line>
+              <line x1="8" y1="15" x2="16" y2="15"></line>
+            </svg>
+            <span>Código de 6 dígitos</span>
+          </button>
+          <button id="openPinBtn" class="btn btn-ghost" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Sellar con mesero</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Estado premio listo (4/4): canjear -->
+      <div id="redeemActionsGroup" class="actions-stack hidden">
+        <button id="openRedeemBtn" class="btn btn-gold" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l2.4 4.86L20 7.64l-4 3.9.94 5.5L12 14.44 7.06 17.04 8 11.54l-4-3.9 5.6-.78L12 2z"></path>
+          </svg>
+          <span>Canjear bonificación (PIN caja)</span>
+        </button>
+        <button id="openRedeemScannerBtn" class="btn btn-ocean" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+            <rect x="7" y="7" width="10" height="10" rx="1"></rect>
+          </svg>
+          <span>Escanear QR de canje</span>
+        </button>
+        <p style="margin:0; text-align:center; font-size:11.5px; color:rgba(250,246,236,0.72);">
+          Presenta esta pantalla al personal en caja para validar tu cortesía de cuarta visita.
+        </p>
+      </div>
+    </section>
+
+    <!-- Nota de seguridad sobria -->
+    <aside class="security-note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <polyline points="9 12 11 14 15 10"></polyline>
+      </svg>
+      <div>
+        <strong>Validación protegida:</strong> cada pegatina se otorga mediante código QR dinámico firmado de un solo uso con vigencia de 90 segundos. Mantén presionada una pegatina para inspeccionarla.
+      </div>
+    </aside>
+
+    <footer class="footer-credit">
+      JG Fuego &amp; Mar · C.C. Boulevard Local 131-132, Tunja ·
+      <a href="./caja.html">Acceso Caja</a>
+    </footer>
+  </main>
+
+  <!-- ======================================================================
+       MODAL 1: ESCÁNER DE CÁMARA QR (jsQR)
+       ====================================================================== -->
+  <div id="scannerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scannerTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="scannerTitle">Escanear QR de Caja</h3>
+        <button class="icon-btn" data-close-modal="scannerModal" type="button" aria-label="Cerrar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="scanner-box">
+        <video id="qrVideo" playsinline muted></video>
+        <canvas id="qrCanvas" class="hidden"></canvas>
+        <div class="scanner-frame">
+          <div class="scanner-laser"></div>
+        </div>
+      </div>
+
+      <p id="scannerStatus" style="margin:0 0 12px; font-size:12px; text-align:center; color:rgba(250,246,236,0.78);">
+        Apunta la cámara al código QR dinámico en pantalla de caja.
+      </p>
+
+      <div class="btn-row-2">
+        <button id="switchToCodeBtn" class="btn btn-ocean" type="button" style="min-height:42px; font-size:12.5px;">
+          Usar código 6 dígitos
+        </button>
+        <button class="btn btn-ghost" data-close-modal="scannerModal" type="button" style="min-height:42px; font-size:12.5px;">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: INGRESAR CÓDIGO DE 6 DÍGITOS DE CAJA
+       ====================================================================== -->
+  <div id="codeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="codeModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="codeModalTitle">Código de Caja</h3>
+        <button class="icon-btn" data-close-modal="codeModal" type="button" aria-label="Cerrar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p style="margin:0 0 14px; font-size:12.5px; color:rgba(250,246,236,0.78); line-height:1.48;">
+        Ingresa los <strong>6 dígitos</strong> vigentes que muestra la terminal de caja (renuevan cada 90 segundos).
+      </p>
+
+      <form id="shortCodeForm">
+        <div class="field-group">
+          <label for="shortCodeInput">Código de 6 dígitos</label>
+          <input
+            id="shortCodeInput"
+            class="input-control input-code-big"
+            type="text"
+            inputmode="numeric"
+            maxlength="7"
+            autocomplete="one-time-code"
+            placeholder="000-000"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary">Validar y adherir pegatina</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: VALIDACIÓN DE MESERO / CAJA CON PIN
+       ====================================================================== -->
+  <div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="pinModalTitle">Autorización de Personal</h3>
+        <button class="icon-btn" data-close-modal="pinModal" type="button" aria-label="Cerrar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p id="pinModalSubtitle" style="margin:0 0 14px; font-size:12.5px; color:rgba(250,246,236,0.78); line-height:1.48;">
+        Presenta el teléfono al mesero o cajero para digitar el <strong>PIN de autorización</strong> y registrar la visita.
+      </p>
+
+      <form id="staffPinForm">
+        <div class="field-group">
+          <label for="staffPinInput">PIN de personal</label>
+          <input
+            id="staffPinInput"
+            class="input-control input-code-big"
+            type="password"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="••••"
+            required
+          />
+        </div>
+        <div class="field-group">
+          <label for="staffNoteInput">Referencia de factura o mesa (opcional)</label>
+          <input
+            id="staffNoteInput"
+            class="input-control"
+            type="text"
+            maxlength="20"
+            placeholder="Ej: Mesa 4 / Fac 1028"
+          />
+        </div>
+        <button id="staffPinSubmitBtn" type="submit" class="btn btn-primary">Autorizar pegatina</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4: IDENTIFICADOR DE TARJETA (MODO BLINDADO)
+       ====================================================================== -->
+  <div id="cardIdModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cardIdModalTitle">
+    <div class="modal-sheet" style="text-align:center;">
+      <div class="modal-head">
+        <h3 id="cardIdModalTitle">Identificador de Tarjeta</h3>
+        <button class="icon-btn" data-close-modal="cardIdModal" type="button" aria-label="Cerrar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p style="margin:0 0 12px; font-size:12.5px; color:rgba(250,246,236,0.78); line-height:1.48;">
+        Indica este código en caja para vincular el sello QR <strong>exclusivamente a tu dispositivo</strong>.
+      </p>
+      <div id="bigCardIdDisplay" class="short-code-display" style="margin: 8px 0 16px; width:100%;">FM-XXXX</div>
+      <button class="btn btn-ocean" data-close-modal="cardIdModal" type="button">Cerrar</button>
+    </div>
+  </div>
+
+  <script src="./js/jsQR.min.js"></script>
+  <script src="./js/loyalty-core.js"></script>
+  <script src="./js/client-app.js"></script>
+</body>
+</html>

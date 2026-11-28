@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0C1F33" />
+  <title>Terminal de Caja · JG Fuego &amp; Mar Tunja</title>
+  <link rel="icon" type="image/jpeg" href="./assets/logo-fuego-y-mar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <main class="app-shell staff-shell">
+    <!-- Barra superior -->
+    <header class="top-bar no-print">
+      <div class="brand-pill">
+        <span class="dot-live"></span>
+        <span>Terminal de Caja · JG Fuego &amp; Mar</span>
+      </div>
+      <div class="top-actions">
+        <a href="./index.html" class="id-chip" style="text-decoration:none;">Ver Tarjeta</a>
+        <button id="lockStaffBtn" class="icon-btn hidden" type="button" title="Bloquear Terminal" aria-label="Bloquear Terminal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ACCESO CON PIN -->
+    <section id="loginGate" class="staff-panel no-print" style="text-align:center;">
+      <img src="./assets/logo-fuego-y-mar.jpg" alt="JG Fuego y Mar" style="width:74px; height:74px; border-radius:50%; border:2px solid #DCBA6D; margin-bottom:12px;" />
+      <h1 style="margin:0 0 6px; font-family:var(--font-display); font-size:20px; letter-spacing:0.06em; color:var(--gold-light);">Panel de Caja y Meseros</h1>
+      <p style="margin:0 0 20px; font-size:12.5px; color:rgba(250,246,236,0.76); line-height:1.5;">
+        Emite códigos QR dinámicos de un solo uso (90 segundos), valida cortesías de cuarta visita e imprime el hablador de mesas.
+      </p>
+
+      <form id="staffLoginForm" style="max-width:300px; margin:0 auto;">
+        <div class="field-group" style="text-align:left;">
+          <label for="loginPinInput">PIN de personal</label>
+          <input id="loginPinInput" class="input-control input-code-big" type="password" inputmode="numeric" maxlength="8" placeholder="••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Ingresar a Terminal</button>
+        <p style="margin:12px 0 0; font-size:11px; color:rgba(250,246,236,0.56);">
+          PIN inicial: <strong style="color:var(--gold-light);">2026</strong> (editable en <code>js/loyalty-core.js</code>).
+        </p>
+      </form>
+    </section>
+
+    <!-- TERMINAL DESBLOQUEADA -->
+    <section id="staffApp" class="staff-panel hidden">
+      <nav class="tabs-bar no-print" role="tablist">
+        <button class="tab-btn is-active" data-tab="tabStamp" type="button">Emitir Sello</button>
+        <button class="tab-btn" data-tab="tabRedeem" type="button">Canje</button>
+        <button class="tab-btn" data-tab="tabPoster" type="button">QR Mesas</button>
+        <button class="tab-btn" data-tab="tabAudit" type="button">Control</button>
+      </nav>
+
+      <!-- TAB 1: EMITIR SELLO DINÁMICO -->
+      <div id="tabStamp" class="tab-pane no-print">
+        <h2 style="margin:0 0 5px; font-family:var(--font-display); font-size:17px; letter-spacing:0.05em; color:var(--gold-light);">Emitir Pegatina de Visita</h2>
+        <p style="margin:0 0 14px; font-size:12px; color:rgba(250,246,236,0.76); line-height:1.5;">
+          Cada código QR incluye firma criptográfica <strong>HMAC-SHA256</strong>, caduca en <strong>90 segundos</strong> y admite un único uso.
+        </p>
+
+        <div class="btn-row-2">
+          <div class="field-group">
+            <label for="stampCardIdInput">ID Tarjeta (Modo Blindado)</label>
+            <input id="stampCardIdInput" class="input-control" type="text" maxlength="10" placeholder="Opcional (ej: FM-7K3A)" style="text-transform:uppercase;" />
+          </div>
+          <div class="field-group">
+            <label for="stampNoteInput">Factura o Mesa</label>
+            <input id="stampNoteInput" class="input-control" type="text" maxlength="18" placeholder="Ej: Mesa 5 / Fac 842" />
+          </div>
+        </div>
+
+        <button id="generateStampQrBtn" class="btn btn-primary" type="button">
+          Generar QR de Sello Único (90s)
+        </button>
+
+        <div id="stampQrBox" class="qr-stage-box hidden">
+          <div id="stampModeBadge" style="font-size:11px; font-weight:700; color:#153554; text-transform:uppercase; letter-spacing:0.08em;">
+            QR Único · Vigencia 90s
+          </div>
+          <div id="stampQrRender" class="qr-render"></div>
+          <div style="font-size:11.5px; color:#566676; font-weight:600;">Código respaldo (6 dígitos):</div>
+          <div id="stampShortCode" class="short-code-display">000-000</div>
+
+          <div class="countdown-track">
+            <div id="stampCountdownFill" class="countdown-fill"></div>
+          </div>
+          <div id="stampCountdownText" style="font-size:12px; font-weight:700; color:#963E16; margin-bottom:12px;">
+            Expira en 90 segundos
+          </div>
+
+          <button id="clearStampQrBtn" class="btn btn-ocean" type="button" style="min-height:42px; font-size:12.5px;">
+            Sello aplicado — Retirar QR de pantalla
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: VALIDAR CANJE DE BONIFICACIÓN -->
+      <div id="tabRedeem" class="tab-pane hidden no-print">
+        <h2 style="margin:0 0 5px; font-family:var(--font-display); font-size:17px; letter-spacing:0.05em; color:var(--gold-light);">Validar Canje de Bonificación</h2>
+        <p style="margin:0 0 14px; font-size:12px; color:rgba(250,246,236,0.76); line-height:1.5;">
+          Cuando el comensal complete sus <strong>4 pegatinas</strong>, verifica el cupón en pantalla y emite este QR de canje (o autoriza con tu PIN en su dispositivo).
+        </p>
+
+        <div class="btn-row-2">
+          <div class="field-group">
+            <label for="redeemCardIdInput">ID Tarjeta (opcional)</label>
+            <input id="redeemCardIdInput" class="input-control" type="text" maxlength="10" placeholder="Ej: FM-7K3A" style="text-transform:uppercase;" />
+          </div>
+          <div class="field-group">
+            <label for="redeemNoteInput">Cortesía / Factura</label>
+            <input id="redeemNoteInput" class="input-control" type="text" maxlength="18" placeholder="Ej: Cóctel / Fac 910" />
+          </div>
+        </div>
+
+        <button id="generateRedeemQrBtn" class="btn btn-gold" type="button">
+          Generar QR de Canje de Cortesía (90s)
+        </button>
+
+        <div id="redeemQrBox" class="qr-stage-box hidden">
+          <div style="font-size:11px; font-weight:700; color:#7A5816; text-transform:uppercase; letter-spacing:0.08em;">
+            QR de Canje · Cuarta Visita
+          </div>
+          <div id="redeemQrRender" class="qr-render"></div>
+          <div style="font-size:11.5px; color:#566676; font-weight:600;">Código respaldo de canje:</div>
+          <div id="redeemShortCode" class="short-code-display">000-000</div>
+
+          <div class="countdown-track">
+            <div id="redeemCountdownFill" class="countdown-fill"></div>
+          </div>
+          <div id="redeemCountdownText" style="font-size:12px; font-weight:700; color:#963E16; margin-bottom:12px;">
+            Expira en 90 segundos
+          </div>
+
+          <button id="clearRedeemQrBtn" class="btn btn-ocean" type="button" style="min-height:42px; font-size:12.5px;">
+            Cortesía entregada — Limpiar pantalla
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 3: HABLADOR QR IMPRIMIBLE PARA MESAS -->
+      <div id="tabPoster" class="tab-pane hidden">
+        <div class="no-print">
+          <h2 style="margin:0 0 5px; font-family:var(--font-display); font-size:17px; letter-spacing:0.05em; color:var(--gold-light);">Hablador QR para Mesas</h2>
+          <p style="margin:0 0 12px; font-size:12px; color:rgba(250,246,236,0.76); line-height:1.5;">
+            Este código QR es seguro para imprimir: <strong>únicamente abre la tarjeta del cliente y nunca otorga sellos</strong>.
+          </p>
+
+          <div class="field-group">
+            <label for="publicUrlInput">Enlace público de la tarjeta (Netlify / GitHub Pages / Vercel)</label>
+            <input id="publicUrlInput" class="input-control" type="url" placeholder="https://fuegoymartunja.netlify.app/" />
+          </div>
+
+          <div class="btn-row-2" style="margin-bottom:8px;">
+            <button id="updatePosterQrBtn" class="btn btn-ocean" type="button" style="min-height:42px;">Actualizar QR</button>
+            <button id="printPosterBtn" class="btn btn-gold" type="button" style="min-height:42px;">Imprimir / PDF</button>
+          </div>
+        </div>
+
+        <div id="printablePoster" class="table-poster">
+          <img class="poster-logo" src="./assets/logo-fuego-y-mar.jpg" alt="JG Fuego y Mar" />
+          <h3>JG FUEGO &amp; MAR</h3>
+          <p style="margin:0 0 14px; font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase; color:#9CC7E4;">
+            Parrilla &amp; Mariscos · C.C. Boulevard Local 131-132, Tunja
+          </p>
+
+          <div id="posterQrRender" class="qr-render" style="margin:6px auto 14px;"></div>
+
+          <div style="background:rgba(250,246,236,0.06); border:1px solid rgba(216,180,100,0.42); border-radius:12px; padding:14px; text-align:left; font-size:12px; line-height:1.55;">
+            <strong style="color:#DCBA6D; display:block; margin-bottom:6px; text-align:center; font-family:var(--font-display); letter-spacing:0.06em; font-size:12.5px;">
+              PROGRAMA DE FIDELIDAD · CUARTA VISITA
+            </strong>
+            1. Escanea este código para abrir tu <strong>Tarjeta de Fidelidad</strong>.<br />
+            2. Al cancelar tu cuenta, solicita en caja el <strong>QR dinámico</strong> para adherir tu pegatina.<br />
+            3. En tu <strong>cuarta visita</strong> recibes: <span id="posterRewardText">Entrada de mariscos, cóctel de la casa o 20% de descuento.</span>
+          </div>
+          <p style="margin:12px 0 0; font-size:10.5px; letter-spacing:0.04em; color:rgba(250,246,236,0.68);">
+            Instagram: @fuegoymartunja · Reservas: +57 312 574 9679
+          </p>
+        </div>
+      </div>
+
+      <!-- TAB 4: CONTROL, AUDITORÍA Y AJUSTES -->
+      <div id="tabAudit" class="tab-pane hidden no-print">
+        <h2 style="margin:0 0 12px; font-family:var(--font-display); font-size:17px; letter-spacing:0.05em; color:var(--gold-light);">Auditoría y Reglas</h2>
+
+        <div class="btn-row-2" style="margin-bottom:16px;">
+          <div style="background:rgba(250,246,236,0.04); border:1px solid rgba(138,179,209,0.22); border-radius:12px; padding:12px; text-align:center;">
+            <div style="font-size:10px; letter-spacing:0.1em; color:var(--ocean-mist); font-weight:700;">SELLOS EMITIDOS HOY</div>
+            <div id="statStampsToday" style="font-size:26px; font-weight:700; color:var(--paper-ivory); margin-top:2px;">0</div>
+          </div>
+          <div style="background:rgba(250,246,236,0.04); border:1px solid rgba(216,180,100,0.28); border-radius:12px; padding:12px; text-align:center;">
+            <div style="font-size:10px; letter-spacing:0.1em; color:var(--gold-light); font-weight:700;">CORTESÍAS CANJEADAS HOY</div>
+            <div id="statRedeemsToday" style="font-size:26px; font-weight:700; color:var(--gold-light); margin-top:2px;">0</div>
+          </div>
+        </div>
+
+        <form id="settingsForm" style="background:rgba(5,14,24,0.48); border:1px solid rgba(250,246,236,0.1); border-radius:14px; padding:14px; margin-bottom:16px;">
+          <h3 style="margin:0 0 10px; font-size:12.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--gold-light);">Ajustes locales</h3>
+          <div class="field-group">
+            <label for="cfgRewardDesc">Bonificación de la cuarta compra</label>
+            <input id="cfgRewardDesc" class="input-control" type="text" required />
+          </div>
+          <div class="btn-row-2">
+            <div class="field-group">
+              <label for="cfgCooldownHours">Cooldown entre sellos (horas)</label>
+              <input id="cfgCooldownHours" class="input-control" type="number" min="0" max="72" step="1" required />
+            </div>
+            <div class="field-group">
+              <label for="cfgStaffPin">PIN de personal</label>
+              <input id="cfgStaffPin" class="input-control" type="text" maxlength="8" required />
+            </div>
+          </div>
+          <div class="btn-row-2">
+            <button type="submit" class="btn btn-primary" style="min-height:40px; font-size:12.5px;">Guardar ajustes</button>
+            <button id="exportCsvBtn" type="button" class="btn btn-ocean" style="min-height:40px; font-size:12.5px;">Exportar CSV</button>
+          </div>
+          <p style="margin:10px 0 0; font-size:11px; color:rgba(250,246,236,0.62); line-height:1.45;">
+            Nota: para pruebas rápidas puedes configurar el cooldown en <strong>0 horas</strong>. En operación real mantenlo en <strong>4 a 12 horas</strong> y actualiza <code>DEFAULT_CONFIG</code> en <code>js/loyalty-core.js</code> antes de publicar.
+          </p>
+        </form>
+
+        <h3 style="margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ocean-mist);">Historial reciente de caja</h3>
+        <div style="overflow-x:auto;">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Tipo</th>
+                <th>Tarjeta</th>
+                <th>Referencia</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody">
+              <tr><td colspan="4" style="opacity:0.62;">Sin movimientos registrados aún.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/qrcode.min.js"></script>
+  <script src="./js/loyalty-core.js"></script>
+  <script src="./js/staff-app.js"></script>
+</body>
+</html>
